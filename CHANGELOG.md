@@ -4,13 +4,24 @@ En yeni değişiklikler en üsttedir. Henüz tag'lenmemiş değişiklikler **Yay
 
 ## Yayımlanmamış
 
+## 2.1.0 — 2026-12-14
+
+Bu minor sürüm, mevcut yanıtlara geriye uyumlu, türetilmiş iki alan ekler
+([PR #50](https://github.com/gokhancvs/market-fiyati-mcp/pull/50)). Tool girdileri değişmez, ek API isteği
+yapılmaz; ham offer'lar ve geçmiş serileri olduğu gibi korunur. Paket, Registry manifesti ve kurulum örnekleri
+`2.1.0` olarak eşitlendi.
+
 ### Eklenenler
 
 - Ürün döndüren tool'lar `data.unitPriceComparison` alanını verir: ürünler API'nin birim fiyatına göre, yalnız
-  aynı birim (`Kg`, `Lt`, `Adet` vb.) içinde ve seçilen şubelerdeki en düşük birim fiyatlarıyla sıralanır. Ek
-  API isteği yapılmaz.
+  aynı birim (`Kg`, `Lt`, `Adet` vb.) içinde ve seçilen şubelerdeki en düşük birim fiyatlarıyla sıralanır.
+  Birim fiyat paket boyutundan hesaplanmaz ve ürünlerin denkliği doğrulanmaz.
 - `market_get_price_history` özetleri son gözlemin aralıktaki yerini verir: `minDate`, `maxDate`,
-  `latestAboveMin`, `latestAboveMinPercent`, `latestRangePercent` ve `pointsBelowLatest`.
+  `latestAboveMin`, `latestAboveMinPercent`, `latestRangePercent` ve `pointsBelowLatest`. Bu alanlar geçmiş
+  serisinin son noktasını anlatır; güncel offer fiyatı değildir.
+
+Doğrulama: offline kontroller, 243 sentetik test, bağımsız kurulum testi; live API'de 10 senaryo ve bir AI
+istemcisiyle üç kullanıcı sorusu.
 
 ## 2.0.5 — 2026-12-14
 
