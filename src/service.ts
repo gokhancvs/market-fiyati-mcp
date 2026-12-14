@@ -18,7 +18,14 @@ import { type Config } from './config.js';
 import type { z, ZodObject } from 'zod';
 import { AppError, reportInternalError, type HttpAttemptCounts } from './errors.js';
 import { MAX_PENDING_REQUESTS, type Payload, type SourceMeta, type Transport } from './transport.js';
-import { compareBasket, compareOffers, filterCategories, summarizeHistory, type OfferVisitor } from './analysis.js';
+import {
+  compareBasket,
+  compareOffers,
+  compareUnitPrices,
+  filterCategories,
+  summarizeHistory,
+  type OfferVisitor
+} from './analysis.js';
 import { depotMaps, mapLinks } from './maps.js';
 import {
   observeProducts,
@@ -508,7 +515,11 @@ export class MarketService {
     if (data.searchResultType === 2 || data.searchResultType === 3)
       log.note(`Upstream fuzzy search result type: ${data.searchResultType}.`);
     return this.envelope(
-      { ...data, depotMaps: depotMaps(data.content.flatMap((product) => product.productDepotInfoList)) },
+      {
+        ...data,
+        depotMaps: depotMaps(data.content.flatMap((product) => product.productDepotInfoList)),
+        unitPriceComparison: compareUnitPrices(data.content, new Set(input.depots))
+      },
       meta,
       log
     );

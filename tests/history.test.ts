@@ -27,6 +27,12 @@ type Summary = {
   max: number | null;
   change: number | null;
   changePercent: number | null;
+  minDate: string | null;
+  maxDate: string | null;
+  latestAboveMin: number | null;
+  latestAboveMinPercent: number | null;
+  latestRangePercent: number | null;
+  pointsBelowLatest: number | null;
 };
 type HistoryOutput = {
   series: {
@@ -82,7 +88,13 @@ test('history preserves missing days and summarizes only observed prices', async
       min: 10,
       max: 15,
       change: 5,
-      changePercent: 50
+      changePercent: 50,
+      minDate: '2026-09-02',
+      maxDate: '2026-09-04',
+      latestAboveMin: 5,
+      latestAboveMinPercent: 50,
+      latestRangePercent: 100,
+      pointsBelowLatest: 1
     }
   ]);
   assert.deepEqual(result.data.series, [
@@ -126,7 +138,13 @@ test('all-null history is missing evidence rather than a zero-price trend', asyn
       min: null,
       max: null,
       change: null,
-      changePercent: null
+      changePercent: null,
+      minDate: null,
+      maxDate: null,
+      latestAboveMin: null,
+      latestAboveMinPercent: null,
+      latestRangePercent: null,
+      pointsBelowLatest: null
     }
   ]);
   assert.equal(result.data.series[0]?.series.length, 2);
@@ -161,7 +179,13 @@ test('null history outside a local date window neither rejects nor warns on the 
       min: 10,
       max: 12,
       change: 2,
-      changePercent: 20
+      changePercent: 20,
+      minDate: '2026-09-02',
+      maxDate: '2026-09-03',
+      latestAboveMin: 2,
+      latestAboveMinPercent: 20,
+      latestRangePercent: 100,
+      pointsBelowLatest: 1
     }
   ]);
   assert.deepEqual(result.data.series[0]?.series, [
@@ -189,7 +213,13 @@ test('empty history windows carry zero counts and null statistics', async () => 
       min: null,
       max: null,
       change: null,
-      changePercent: null
+      changePercent: null,
+      minDate: null,
+      maxDate: null,
+      latestAboveMin: null,
+      latestAboveMinPercent: null,
+      latestRangePercent: null,
+      pointsBelowLatest: null
     }
   ]);
   assert.deepEqual(result.data.series[0]?.series, []);
@@ -220,7 +250,13 @@ test('real zero remains an observed history price with undefined percent change'
       min: 0,
       max: 10,
       change: 10,
-      changePercent: null
+      changePercent: null,
+      minDate: '2026-09-02',
+      maxDate: '2026-09-03',
+      latestAboveMin: 10,
+      latestAboveMinPercent: null,
+      latestRangePercent: 100,
+      pointsBelowLatest: 1
     }
   ]);
 });

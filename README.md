@@ -88,7 +88,9 @@ AI'ya istediğiniz ürünü ve marketleri söyleyin. Konum ayarı hazırsa tekra
 
 > 1 kg patates, 2 L süt ve 10'lu yumurtadan oluşan sepeti şube bazında karşılaştır.
 
-> 1 kg toz şekerin fiyat geçmişini özetle.
+> Sütleri litre fiyatına göre sırala.
+
+> 1 kg toz şekerin fiyat geçmişini özetle; son fiyat geçmişteki aralığın neresinde?
 
 Ürün adlarını ve paket boyutlarını açık yazın. "Sadece tam eşleşme" gibi kesin şartları belirtin;
 aksi hâlde AI benzer ürünleri ayrı başlıkta açıklayarak önerebilir.
