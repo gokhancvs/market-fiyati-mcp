@@ -222,6 +222,27 @@ yerine otomatik olarak başka ürün konmaz ve erişilemeyen bir sayfa önerilme
 Ürün karşılaştırmasında `cheapestDepotIds`, en düşük fiyatlı offer'ların benzersiz şube ID'lerini
 offer sırasıyla verir. `offers` içindeki kaynak satırlar, tekrarlar ve ek alanlar tekilleştirilmez.
 
+### Birim fiyat karşılaştırması
+
+Ürün döndüren tüm tool'lar (arama, kategori, benzer ürün, alternatif, ürün detayı, sync) ek bir istek
+yapmadan `data.unitPriceComparison` alanını da verir. Alan, ürünleri API'nin `unitPriceValue` değerine göre
+ucuzdan pahalıya sıralar:
+
+- Yalnızca seçilen şubelerdeki, fiyatı sıfırdan büyük ve `unitPriceValue` değeri pozitif offer'lar kullanılır.
+- Birim, `unitPrice` metninin son `/` işaretinden sonraki kısmıdır (`"93,33 ₺/Kg"` → `Kg`). Birimler büyük-küçük
+  harf duyarsız (tr-TR) gruplanır; `Kg` ile `Adet` gibi farklı birimler karşılaştırılmaz. `Lt` ve `L` gibi
+  farklı yazımlar ayrı grup olur.
+- Her ürün bir grupta en düşük birim fiyatlı offer'ıyla bir kez yer alır. Eşitlikte düşük paket fiyatı, sonra
+  küçük `depotId` seçilir; ürünler eşitse ürün ID'sine göre sıralanır.
+- Offer'ları farklı birimler taşıyan bir ürün her birim grubunda ayrı yer alır; bunlar iki ayrı ürün değildir.
+- Aynı birimin farklı yazımları birleşirken gösterilen etiket, kod birimi sırasına göre en küçük yazımdır
+  (`kg` ve `KG` → `KG`); sonuç girdi sırasına bağlı değildir.
+- Seçilen şubelerde kullanılabilir birim fiyatı olmayan ürünler `productsWithoutUnitPrice` içinde bir kez
+  listelenir. Birim fiyatı yalnız seçilmeyen şubelerde olan ürünler de buraya girer.
+- Etiket `unitPrice` metninden, sıralama `unitPriceValue` sayısından gelir; ikisinin tutarlılığı doğrulanmaz.
+- Birim fiyat paket boyutundan hesaplanmaz ve doğrulanmaz; ürünlerin denk olduğu varsayılmaz. Ham offer'lar
+  değişmez. Kaynak yanıtta aynı adlı bir alan varsa MCP'nin hesabıyla değiştirilir.
+
 **Product:** `id`, `title` ve `productDepotInfoList` zorunludur. İsteğe bağlı alanlar: `brand`, `imageUrl`,
 `refinedVolumeOrWeight`, `refinedQuantityUnit`, `categories`, `menu_category`, `main_category`,
 `sub_category`. Resim veya gramaj eksik olabilir; eksik alanlar ve ek alanlar olduğu gibi korunur.
@@ -297,6 +318,21 @@ olur. Tüm değerleri `null` olan bir aralıkta noktalar korunur, ancak tarih, f
 bilinmiyor. Seriler market adıyla gruplanır; son nokta tek bir şubedeki güncel offer'dan farklı olabilir
 (2026-10-07 live oturumunda bugünün değeri 429, aynı zincirin şubesindeki güncel fiyat 445 TRY idi). Son nokta
 güncel fiyat yerine kullanılmaz ve aradaki farktan yakın tarihli bir fiyat değişimi çıkarılmaz.
+
+Her özet, son gözlemin seçilen aralıktaki yerini de verir. Hepsi kuruşa normalize edilmiş sayısal gözlemlerden
+hesaplanır; gözlem yoksa veya bir değer desteklenen para hassasiyetini aşıyorsa `null` olur (özet hata
+vermez):
+
+| Alan                    | Anlamı                                                                 |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `minDate` / `maxDate`   | En düşük / en yüksek değerin görüldüğü en son tarih                    |
+| `latestAboveMin`        | Son gözlemin en düşük değerden farkı (TRY)                             |
+| `latestAboveMinPercent` | Bu farkın en düşük değere oranı; en düşük değer sıfırsa `null`         |
+| `latestRangePercent`    | 0 = en düşükte, 100 = en yüksekte; en düşük ve en yüksek eşitse `null` |
+| `pointsBelowLatest`     | Son gözlemden ucuz olan gözlem sayısı                                  |
+
+Bu alanlar fiyat tahmini değildir ve güncel offer fiyatını anlatmaz; yalnızca geçmiş serisindeki son noktayı
+aynı serinin aralığıyla karşılaştırır.
 
 Değişim yüzdesi, kuruşa normalize edilmiş değerlerle hesaplanır. Başlangıç değeri sıfırsa veya kuruşa
 yuvarlanınca sıfır oluyorsa yüzde `null` olur. Ham ilk, son, en düşük ve en yüksek değerler korunur. TRY

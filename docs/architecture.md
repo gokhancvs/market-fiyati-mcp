@@ -15,7 +15,7 @@ Teknoloji: Node.js 22+, strict TypeScript, MCP SDK, Zod ve stdio üzerinden JSON
 | Sözleşme  | `contracts.ts`: 12 endpoint'i (6'sı deneysel) tanımlar. Girdileri sıkı doğrular; yanıtlardaki ek alanları korur.                                                                                                                   |
 | Servis    | `service.ts`: İstek payload'unu hazırlar, kesin ID sorgularında istenmemiş veya tekrarlı ürün ID'si dönmediğini kontrol eder, sepetin 5 denemelik bütçesini (retry'lar dâhil) istekten önce denetler, metadata ve uyarıları korur. |
 | Transport | `transport.ts`: Offline modda isteği engeller, live modda yalnızca sabit adreslere HTTP isteği gönderir. FIFO kuyruğu, timeout, retry, iptal ve boyut kontrolünü yönetir.                                                          |
-| Analiz    | `analysis.ts`: Kategori, fiyat geçmişi ve sepet hesaplarını yan etkisiz fonksiyonlarla yapar. `money.ts`: Fiyatları half-up yuvarlamayla kuruşa çevirir ve TRY çıktısını kayıpsız üretir.                                          |
+| Analiz    | `analysis.ts`: Kategori, birim fiyat sıralaması, fiyat geçmişi ve sepet hesaplarını yan etkisiz fonksiyonlarla yapar. `money.ts`: Fiyatları half-up yuvarlamayla kuruşa çevirir ve TRY çıktısını kayıpsız üretir.                  |
 
 ### Koruma ve açıklama katmanları
 

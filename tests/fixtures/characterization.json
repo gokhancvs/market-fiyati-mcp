@@ -298,6 +298,11 @@
               "apple": "https://maps.apple.com/?ll=41.01%2C29.02&q=41.01%2C29.02",
               "yandex": "https://yandex.com/maps/?ll=29.02%2C41.01&pt=29.02%2C41.01&z=16"
             }
+          },
+          "unitPriceComparison": {
+            "groups": [],
+            "productsWithoutUnitPrice": ["milk", "bread"],
+            "scope": "Upstream unit prices from returned offers in selected depots; each product shows its lowest unit price per unit label. The label comes from the unitPrice text and the ranking from unitPriceValue; their agreement is not verified. A product with offers in several units appears in each unit group. productsWithoutUnitPrice lists products with no usable unit price in the selected depots. Units are compared only within the same unit label; package size and product equivalence are not verified. discount is copied from the chosen offer only when present; other promotion fields stay on the raw offer."
           }
         },
         "meta": {
@@ -517,6 +522,11 @@
               "apple": "https://maps.apple.com/?ll=41.01%2C29.02&q=41.01%2C29.02",
               "yandex": "https://yandex.com/maps/?ll=29.02%2C41.01&pt=29.02%2C41.01&z=16"
             }
+          },
+          "unitPriceComparison": {
+            "groups": [],
+            "productsWithoutUnitPrice": ["bread"],
+            "scope": "Upstream unit prices from returned offers in selected depots; each product shows its lowest unit price per unit label. The label comes from the unitPrice text and the ranking from unitPriceValue; their agreement is not verified. A product with offers in several units appears in each unit group. productsWithoutUnitPrice lists products with no usable unit price in the selected depots. Units are compared only within the same unit label; package size and product equivalence are not verified. discount is copied from the chosen offer only when present; other promotion fields stay on the raw offer."
           }
         },
         "meta": {
@@ -695,6 +705,11 @@
               "apple": "https://maps.apple.com/?ll=41.01%2C29.02&q=41.01%2C29.02",
               "yandex": "https://yandex.com/maps/?ll=29.02%2C41.01&pt=29.02%2C41.01&z=16"
             }
+          },
+          "unitPriceComparison": {
+            "groups": [],
+            "productsWithoutUnitPrice": ["milk"],
+            "scope": "Upstream unit prices from returned offers in selected depots; each product shows its lowest unit price per unit label. The label comes from the unitPrice text and the ranking from unitPriceValue; their agreement is not verified. A product with offers in several units appears in each unit group. productsWithoutUnitPrice lists products with no usable unit price in the selected depots. Units are compared only within the same unit label; package size and product equivalence are not verified. discount is copied from the chosen offer only when present; other promotion fields stay on the raw offer."
           }
         },
         "meta": {
@@ -865,6 +880,11 @@
               "apple": "https://maps.apple.com/?ll=41.01%2C29.02&q=41.01%2C29.02",
               "yandex": "https://yandex.com/maps/?ll=29.02%2C41.01&pt=29.02%2C41.01&z=16"
             }
+          },
+          "unitPriceComparison": {
+            "groups": [],
+            "productsWithoutUnitPrice": ["bread"],
+            "scope": "Upstream unit prices from returned offers in selected depots; each product shows its lowest unit price per unit label. The label comes from the unitPrice text and the ranking from unitPriceValue; their agreement is not verified. A product with offers in several units appears in each unit group. productsWithoutUnitPrice lists products with no usable unit price in the selected depots. Units are compared only within the same unit label; package size and product equivalence are not verified. discount is copied from the chosen offer only when present; other promotion fields stay on the raw offer."
           }
         },
         "meta": {
@@ -1012,6 +1032,11 @@
               "apple": "https://maps.apple.com/?ll=41.01%2C29.02&q=41.01%2C29.02",
               "yandex": "https://yandex.com/maps/?ll=29.02%2C41.01&pt=29.02%2C41.01&z=16"
             }
+          },
+          "unitPriceComparison": {
+            "groups": [],
+            "productsWithoutUnitPrice": ["bread"],
+            "scope": "Upstream unit prices from returned offers in selected depots; each product shows its lowest unit price per unit label. The label comes from the unitPrice text and the ranking from unitPriceValue; their agreement is not verified. A product with offers in several units appears in each unit group. productsWithoutUnitPrice lists products with no usable unit price in the selected depots. Units are compared only within the same unit label; package size and product equivalence are not verified. discount is copied from the chosen offer only when present; other promotion fields stay on the raw offer."
           }
         },
         "meta": {
@@ -1139,7 +1164,13 @@
               "min": 10,
               "max": 12,
               "change": 2,
-              "changePercent": 20
+              "changePercent": 20,
+              "minDate": "2026-01-01",
+              "maxDate": "2026-01-03",
+              "latestAboveMin": 2,
+              "latestAboveMinPercent": 20,
+              "latestRangePercent": 100,
+              "pointsBelowLatest": 1
             }
           ],
           "dateFilterAppliedLocally": true
@@ -1262,6 +1293,11 @@
               "apple": "https://maps.apple.com/?ll=41.01%2C29.02&q=41.01%2C29.02",
               "yandex": "https://yandex.com/maps/?ll=29.02%2C41.01&pt=29.02%2C41.01&z=16"
             }
+          },
+          "unitPriceComparison": {
+            "groups": [],
+            "productsWithoutUnitPrice": ["milk"],
+            "scope": "Upstream unit prices from returned offers in selected depots; each product shows its lowest unit price per unit label. The label comes from the unitPrice text and the ranking from unitPriceValue; their agreement is not verified. A product with offers in several units appears in each unit group. productsWithoutUnitPrice lists products with no usable unit price in the selected depots. Units are compared only within the same unit label; package size and product equivalence are not verified. discount is copied from the chosen offer only when present; other promotion fields stay on the raw offer."
           }
         },
         "meta": {
@@ -3910,6 +3946,58 @@
                           },
                           "changePercent": {
                             "type": ["number", "null"]
+                          },
+                          "minDate": {
+                            "type": ["string", "null"]
+                          },
+                          "maxDate": {
+                            "type": ["string", "null"]
+                          },
+                          "latestAboveMin": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "latestAboveMinPercent": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "latestRangePercent": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "pointsBelowLatest": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -3924,7 +4012,13 @@
                           "min",
                           "max",
                           "change",
-                          "changePercent"
+                          "changePercent",
+                          "minDate",
+                          "maxDate",
+                          "latestAboveMin",
+                          "latestAboveMinPercent",
+                          "latestRangePercent",
+                          "pointsBelowLatest"
                         ],
                         "additionalProperties": {}
                       }
@@ -6106,6 +6200,58 @@
                           },
                           "changePercent": {
                             "type": ["number", "null"]
+                          },
+                          "minDate": {
+                            "type": ["string", "null"]
+                          },
+                          "maxDate": {
+                            "type": ["string", "null"]
+                          },
+                          "latestAboveMin": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "latestAboveMinPercent": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "latestRangePercent": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "pointsBelowLatest": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -6120,7 +6266,13 @@
                           "min",
                           "max",
                           "change",
-                          "changePercent"
+                          "changePercent",
+                          "minDate",
+                          "maxDate",
+                          "latestAboveMin",
+                          "latestAboveMinPercent",
+                          "latestRangePercent",
+                          "pointsBelowLatest"
                         ],
                         "additionalProperties": {}
                       }

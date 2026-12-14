@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compareOffers, compareBasket, summarizeHistory, filterCategories } from '../src/analysis.js';
+import {
+  compareOffers,
+  compareBasket,
+  compareUnitPrices,
+  summarizeHistory,
+  filterCategories
+} from '../src/analysis.js';
 import type { Product, Offer } from '../src/contracts.js';
 
 const offer = (marketAdi: string, depotId: string, price: number): Offer => ({
@@ -425,4 +431,190 @@ test('basket work grows near-linearly for distinct depots and disjoint minimum-p
     t.diagnostic(`${groupBy}: 200=${small} reads, 800=${large} reads`);
     assert.ok(large <= small * 6, `${groupBy} should not repeatedly rescan every offer: ${small} -> ${large}`);
   }
+});
+
+const unitOffer = (depotId: string, price: number, unitPrice?: string, unitPriceValue?: number): Offer => ({
+  ...offer(depotId.split('-')[0]!, depotId, price),
+  ...(unitPrice === undefined ? {} : { unitPrice }),
+  ...(unitPriceValue === undefined ? {} : { unitPriceValue })
+});
+// Catches comparing different units, ignoring depot scope, or ranking by package price.
+test('unit prices are ranked within one unit label using each product best selected offer', () => {
+  const products = [
+    product('big', [unitOffer('bim-1', 300, '100,00 ₺/Kg', 100), unitOffer('a101-1', 280, '93,33 ₺/Kg', 93.33)]),
+    product('small', [unitOffer('bim-1', 60, '120,00 ₺/KG', 120)]),
+    product('eggs', [unitOffer('bim-1', 90, '3,00 ₺/Adet', 3)]),
+    product('none', [unitOffer('bim-1', 50)]),
+    product('zero', [unitOffer('bim-1', 0, '0,00 ₺/Kg', 0), unitOffer('bim-2', 10, '5,00 ₺/Kg', 0)]),
+    product('noUnit', [unitOffer('bim-1', 10, '5,00 ₺', 5)])
+  ];
+  const result = compareUnitPrices(products);
+  assert.deepEqual(
+    result.groups.map((g) => [g.unit, g.products.map((p) => [p.productId, p.depotId, p.unitPriceValue])]),
+    [
+      ['Adet', [['eggs', 'bim-1', 3]]],
+      [
+        'KG',
+        [
+          ['big', 'a101-1', 93.33],
+          ['small', 'bim-1', 120]
+        ]
+      ]
+    ]
+  );
+  assert.deepEqual(result.productsWithoutUnitPrice, ['none', 'zero', 'noUnit']);
+  assert.deepEqual(result.groups[1]?.products[0], {
+    productId: 'big',
+    title: 'big',
+    unitPrice: '93,33 ₺/Kg',
+    unitPriceValue: 93.33,
+    price: 280,
+    depotId: 'a101-1',
+    marketAdi: 'a101'
+  });
+  assert.match(result.scope, /unit/i);
+  const scoped = compareUnitPrices(products, new Set(['bim-1']));
+  assert.deepEqual(
+    scoped.groups[1]?.products.map((p) => [p.productId, p.depotId]),
+    [
+      ['big', 'bim-1'],
+      ['small', 'bim-1']
+    ]
+  );
+});
+test('unit price entries keep a present discount flag and leave an absent flag absent', () => {
+  const flagged = { ...unitOffer('bim-1', 10, '10 ₺/Kg', 10), discount: false, promotionText: 'x' };
+  const result = compareUnitPrices([product('A', [flagged]), product('B', [unitOffer('bim-1', 10, '11 ₺/Kg', 11)])]);
+  assert.equal(result.groups[0]?.products[0]?.discount, false);
+  assert.equal('promotionText' in result.groups[0]!.products[0]!, false);
+  assert.equal('discount' in result.groups[0]!.products[1]!, false);
+});
+test('unit price ties use package price then depot ID, and products tie by ID', () => {
+  const result = compareUnitPrices([
+    product('B', [
+      unitOffer('d-2', 20, '10 ₺/Lt', 10),
+      unitOffer('d-1', 20, '10 ₺/Lt', 10),
+      unitOffer('d-0', 30, '10 ₺/Lt', 10)
+    ]),
+    product('A', [unitOffer('d-9', 5, '10 ₺/lt', 10)])
+  ]);
+  assert.deepEqual(
+    result.groups.map((g) => [g.unit, g.products.map((p) => [p.productId, p.depotId])]),
+    [
+      [
+        'Lt',
+        [
+          ['A', 'd-9'],
+          ['B', 'd-1']
+        ]
+      ]
+    ]
+  );
+});
+// Catches treating the latest history point as cheap or expensive without range context.
+test('history summary places the latest observed price within the observed range', () => {
+  const summary = summarizeHistory([
+    {
+      name: 'bim',
+      series: [
+        { name: '2026-09-01', value: 100 },
+        { name: '2026-09-02', value: 80 },
+        { name: '2026-09-03', value: null },
+        { name: '2026-09-04', value: 120 },
+        { name: '2026-09-05', value: 80 },
+        { name: '2026-09-06', value: 90 }
+      ]
+    }
+  ]).summary[0]!;
+  assert.equal(summary.minDate, '2026-09-05');
+  assert.equal(summary.maxDate, '2026-09-04');
+  assert.equal(summary.latestAboveMin, 10);
+  assert.equal(summary.latestAboveMinPercent, 12.5);
+  assert.equal(summary.latestRangePercent, 25);
+  assert.equal(summary.pointsBelowLatest, 2);
+});
+test('history position is null when undefined and uses cents for flat or zero ranges', () => {
+  const flat = summarizeHistory([
+    {
+      name: 'bim',
+      series: [
+        { name: '2026-09-01', value: 10.001 },
+        { name: '2026-09-02', value: 10 }
+      ]
+    }
+  ]).summary[0]!;
+  assert.equal(flat.latestRangePercent, null);
+  assert.equal(flat.latestAboveMin, 0);
+  assert.equal(flat.pointsBelowLatest, 0);
+  const zero = summarizeHistory([
+    {
+      name: 'bim',
+      series: [
+        { name: '2026-09-01', value: 0 },
+        { name: '2026-09-02', value: 5 }
+      ]
+    }
+  ]).summary[0]!;
+  assert.equal(zero.latestAboveMinPercent, null);
+  assert.equal(zero.latestRangePercent, 100);
+  const empty = summarizeHistory([{ name: 'bim', series: [{ name: '2026-09-01', value: null }] }]).summary[0]!;
+  for (const key of ['minDate', 'maxDate', 'latestAboveMin', 'latestAboveMinPercent', 'latestRangePercent'] as const)
+    assert.equal(empty[key], null);
+  assert.equal(empty.pointsBelowLatest, null);
+});
+// Catches backtracking unit parsing, contradictory duplicate output and order-dependent labels.
+test('unit labels parse linearly, duplicates stay consistent and labels are order independent', () => {
+  const started = performance.now();
+  const slow = compareUnitPrices([product('S', [unitOffer('bim-1', 10, `/a${' '.repeat(200_000)}b`, 1)])]);
+  assert.ok(performance.now() - started < 500);
+  assert.equal(slow.groups[0]?.unit, 'a' + ' '.repeat(200_000) + 'b');
+  assert.equal(compareUnitPrices([product('T', [unitOffer('bim-1', 10, '5 ₺/  Kg  ', 5)])]).groups[0]?.unit, 'Kg');
+  assert.deepEqual(compareUnitPrices([product('U', [unitOffer('bim-1', 10, '5 ₺/ ', 5)])]).productsWithoutUnitPrice, [
+    'U'
+  ]);
+  const duplicate = compareUnitPrices([
+    product('X', [unitOffer('bim-1', 10)]),
+    product('X', [unitOffer('bim-1', 10, '5 ₺/Kg', 5)]),
+    product('Y', [unitOffer('bim-1', 10)]),
+    product('Y', [unitOffer('bim-1', 10)])
+  ]);
+  assert.deepEqual(duplicate.productsWithoutUnitPrice, ['Y']);
+  assert.deepEqual(
+    duplicate.groups[0]?.products.map((p) => p.productId),
+    ['X']
+  );
+  const kg = (first: string, second: string) =>
+    compareUnitPrices([
+      product('A', [unitOffer('bim-1', 10, `5 ₺/${first}`, 5)]),
+      product('B', [unitOffer('bim-1', 10, `6 ₺/${second}`, 6)])
+    ]).groups[0]?.unit;
+  assert.equal(kg('kg', 'KG'), 'KG');
+  assert.equal(kg('KG', 'kg'), 'KG');
+  const multi = compareUnitPrices([
+    product('M', [unitOffer('bim-1', 10, '5 ₺/Kg', 5), unitOffer('bim-2', 10, '1 ₺/Adet', 1)])
+  ]);
+  assert.deepEqual(
+    multi.groups.map((g) => [g.unit, g.products.map((p) => p.productId)]),
+    [
+      ['Adet', ['M']],
+      ['Kg', ['M']]
+    ]
+  );
+});
+test('history position is unknown rather than failing for values beyond monetary precision', () => {
+  const summary = summarizeHistory([
+    {
+      name: 'bim',
+      series: [
+        { name: '2026-09-01', value: 10 },
+        { name: '2026-09-02', value: 1e17 },
+        { name: '2026-09-03', value: 12 }
+      ]
+    }
+  ]).summary[0]!;
+  assert.equal(summary.max, 1e17);
+  assert.equal(summary.change, 2);
+  assert.equal(summary.latestRangePercent, null);
+  assert.equal(summary.pointsBelowLatest, null);
+  assert.equal(summary.minDate, null);
 });

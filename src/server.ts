@@ -302,7 +302,7 @@ export function createServer(service: MarketService): McpServer {
           role: 'user',
           content: {
             type: 'text',
-            text: `Read market://guide. For product ${JSON.stringify(productId)}, use supplied or configured location and selected depots, fetch product offers, then market_get_price_history using its returned depot IDs. Describe the date range, first/latest prices and change. Report retrieval time and avoid inventing aggregation semantics.`
+            text: `Read market://guide. For product ${JSON.stringify(productId)}, use supplied or configured location and selected depots, fetch product offers, then market_get_price_history using its returned depot IDs. Describe the date range, first/latest prices and change, and where the latest observed point sits between min and max (summary position fields). Keep it separate from the current offer price. Report retrieval time and avoid inventing aggregation semantics.`
           }
         }
       ]

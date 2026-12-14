@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MarketService } from '../src/service.js';
+import { compareUnitPrices } from '../src/analysis.js';
 import { readConfig } from '../src/config.js';
 import { OfflineTransport, type Transport, type Payload } from '../src/transport.js';
 import { z } from 'zod';
@@ -440,7 +441,8 @@ test('exact lookups preserve empty results and opaque IDs without advertising an
     ...response,
     numberOfFound: 0,
     content: [],
-    depotMaps: {}
+    depotMaps: {},
+    unitPriceComparison: compareUnitPrices([])
   });
   assert.deepEqual((await empty.execute('sync', { ...context, identities: ['A'] })).meta.missingProductIds, ['A']);
   const search = await service.execute('search', {
@@ -1365,4 +1367,57 @@ test('product count is bounded before depot coverage or schema copies even with 
   ).execute('search', selected);
   assert.equal((accepted.data as SearchResponse).content.length, 100);
   assert.equal((accepted.meta.depotCoverage as { perProduct: unknown[] }).perProduct.length, 100);
+});
+// Catches unit ranking that leaks out-of-scope depots or is missing from a product operation.
+test('every product operation derives a depot-scoped unit price comparison without extra requests', async () => {
+  const offer = response.content[0]!.productDepotInfoList[0]!;
+  const data = {
+    ...response,
+    numberOfFound: 2,
+    unitPriceComparison: 'upstream value is replaced',
+    content: [
+      {
+        ...response.content[0]!,
+        productDepotInfoList: [
+          { ...offer, unitPrice: '20,00 ₺/Kg', unitPriceValue: 20 },
+          { ...offer, depotId: 'a101-other', marketAdi: 'a101', unitPrice: '1,00 ₺/Kg', unitPriceValue: 1 }
+        ]
+      },
+      { ...response.content[0]!, id: 'B', title: 'B' }
+    ]
+  };
+  const operations: [Operation, Record<string, unknown>][] = [
+    ['search', { keywords: 'test' }],
+    ['searchByCategories', { main_category: ['Yoğurt'] }],
+    ['similar', { id: 'A', keywords: 'test' }],
+    ['alternative', { id: 'A', keywords: 'test', marketName: 'bim' }],
+    ['sync', { identities: ['A', 'B'] }],
+    ['product', { identity: 'A' }]
+  ];
+  for (const [operation, args] of operations) {
+    // Exact product lookup rejects unrequested IDs, so it receives only product A.
+    const fixture = operation === 'product' ? { ...data, numberOfFound: 1, content: [data.content[0]!] } : data;
+    const transport = new FixtureTransport(fixture);
+    const result = await new MarketService(transport, readConfig({})).execute(operation, { ...context, ...args });
+    const comparison = (result.data as { unitPriceComparison: Record<string, unknown> }).unitPriceComparison;
+    assert.deepEqual(comparison.groups, [
+      {
+        unit: 'Kg',
+        products: [
+          {
+            productId: 'A',
+            title: 'A',
+            unitPrice: '20,00 ₺/Kg',
+            unitPriceValue: 20,
+            price: 10,
+            depotId: 'bim-test',
+            marketAdi: 'bim'
+          }
+        ]
+      }
+    ]);
+    assert.deepEqual(comparison.productsWithoutUnitPrice, operation === 'product' ? [] : ['B'], operation);
+    assert.equal(transport.calls.length, 1);
+  }
+  assert.equal(data.content[0]!.productDepotInfoList.length, 2);
 });

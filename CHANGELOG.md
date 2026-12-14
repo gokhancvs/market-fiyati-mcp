@@ -4,6 +4,14 @@ En yeni değişiklikler en üsttedir. Henüz tag'lenmemiş değişiklikler **Yay
 
 ## Yayımlanmamış
 
+### Eklenenler
+
+- Ürün döndüren tool'lar `data.unitPriceComparison` alanını verir: ürünler API'nin birim fiyatına göre, yalnız
+  aynı birim (`Kg`, `Lt`, `Adet` vb.) içinde ve seçilen şubelerdeki en düşük birim fiyatlarıyla sıralanır. Ek
+  API isteği yapılmaz.
+- `market_get_price_history` özetleri son gözlemin aralıktaki yerini verir: `minDate`, `maxDate`,
+  `latestAboveMin`, `latestAboveMinPercent`, `latestRangePercent` ve `pointsBelowLatest`.
+
 ## 2.0.5 — 2026-12-14
 
 Bu patch sürümü bağımlılıkları günceller. Uygulama kodu, tool girdileri, çıktı sözleşmeleri ve fiyat

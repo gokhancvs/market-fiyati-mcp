@@ -112,7 +112,13 @@ export const outputSchemas = {
             min: price.nullable(),
             max: price.nullable(),
             change: z.number().nullable(),
-            changePercent: z.number().nullable()
+            changePercent: z.number().nullable(),
+            minDate: z.string().nullable(),
+            maxDate: z.string().nullable(),
+            latestAboveMin: price.nullable(),
+            latestAboveMinPercent: z.number().nonnegative().nullable(),
+            latestRangePercent: z.number().min(0).max(100).nullable(),
+            pointsBelowLatest: count.nullable()
           })
         ),
         dateFilterAppliedLocally: z.boolean()
