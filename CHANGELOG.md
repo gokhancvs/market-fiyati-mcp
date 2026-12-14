@@ -4,6 +4,28 @@ En yeni değişiklikler en üsttedir. Henüz tag'lenmemiş değişiklikler **Yay
 
 ## Yayımlanmamış
 
+## 2.0.5 — 2026-12-14
+
+Bu patch sürümü bağımlılıkları günceller. Uygulama kodu, tool girdileri, çıktı sözleşmeleri ve fiyat
+hesaplamaları değişmez. Paket, Registry manifesti ve kurulum örnekleri `2.0.5` olarak eşitlendi.
+
+### Güvenlik
+
+- SDK üzerinden gelen `cross-spawn`, lockfile'da 7.0.6'dan 7.1.2'ye güncellendi
+  ([PR #48](https://github.com/gokhancvs/market-fiyati-mcp/pull/48),
+  [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)). Bildirim, Windows'ta batch
+  dosyası başlatırken komut enjeksiyonuyla ilgilidir. Bu sunucunun kodu `cross-spawn` kullanmaz; paket SDK'nın
+  stdio istemci transport'u için kurulur.
+
+### Bağımlılıklar
+
+- Geliştirme bağımlılıkları Oxlint 1.95.0 ve Prettier 3.10.1'e güncellendi
+  ([PR #47](https://github.com/gokhancvs/market-fiyati-mcp/pull/47)). Sabit sürümler korundu.
+
+Doğrulama: offline kontroller, 235 sentetik test, bağımsız kurulum testi ve üretim bağımlılığı denetimi.
+Bu sürüm için live API veya masaüstü istemci kabul testi yapılmadı
+([Doğrulama kapsamı](https://github.com/gokhancvs/market-fiyati-mcp/blob/v2.0.5/docs/verification.md)).
+
 ## 2.0.4 — 2026-11-15
 
 Bu patch sürümü SDK üzerinden gelen `hono` bağımlılığını lockfile'da 4.13.14'ten 4.13.18'e günceller

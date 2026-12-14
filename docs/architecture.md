@@ -93,7 +93,7 @@ Kaynak deponun klonunda:
 **Başarılı sayılır:** Biçim, lint, tip kontrolü, derleme ve testler hatasız biter.
 
 Derleme ve tip kontrolü, doğrudan sabitlenen TypeScript 7.0.2'nin native `tsc` komutunu kullanır.
-Lint, TS6 derleyici API'sine ihtiyaç duymayan Oxlint 1.90.0 ile çalışır. TS6 uyumluluk paketi veya compiler
+Lint, TS6 derleyici API'sine ihtiyaç duymayan Oxlint 1.95.0 ile çalışır. TS6 uyumluluk paketi veya compiler
 alias'ı bulunmaz. İki programın platform paketleri npm'in isteğe bağlı bağımlılıklarıyla kurulur;
 geliştirme kurulumunda `--omit=optional` kullanmayın.
 `tsconfig.json`, TS7'nin yeni varsayılanı nedeniyle Node tiplerini `types: ["node"]` ile açıkça yükler.
