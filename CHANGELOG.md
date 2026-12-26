@@ -4,6 +4,27 @@ En yeni değişiklikler en üsttedir. Henüz tag'lenmemiş değişiklikler **Yay
 
 ## Yayımlanmamış
 
+## 2.1.1 — 2026-12-26
+
+Bu patch sürümü SDK üzerinden gelen `hono` bağımlılığını günceller. Uygulama kodu, tool girdileri, çıktı
+sözleşmeleri ve fiyat hesaplamaları değişmez. Paket, Registry manifesti ve kurulum örnekleri `2.1.1` olarak
+eşitlendi.
+
+### Güvenlik
+
+- `hono`, lockfile'da 4.13.18'den 4.13.28'e güncellendi
+  ([PR #52](https://github.com/gokhancvs/market-fiyati-mcp/pull/52)). Aradaki sürümler yönlendirme,
+  `validator()`, `app.mount()`, HEAD istekleri ve JSX sunumuyla ilgili güvenlik düzeltmeleri içerir
+  ([Hono 4.13.23](https://github.com/honojs/hono/releases/tag/v4.13.23),
+  [4.13.26](https://github.com/honojs/hono/releases/tag/v4.13.26),
+  [4.13.27](https://github.com/honojs/hono/releases/tag/v4.13.27),
+  [4.13.28](https://github.com/honojs/hono/releases/tag/v4.13.28)). Bu proje stdio kullanır; HTTP sunucusu
+  açmaz.
+
+Doğrulama: offline kontroller, 243 sentetik test, bağımsız kurulum testi ve üretim bağımlılığı denetimi.
+Bu sürüm için live API veya masaüstü istemci kabul testi yapılmadı
+([Doğrulama kapsamı](https://github.com/gokhancvs/market-fiyati-mcp/blob/v2.1.1/docs/verification.md)).
+
 ## 2.1.0 — 2026-12-14
 
 Bu minor sürüm, mevcut yanıtlara geriye uyumlu, türetilmiş iki alan ekler
