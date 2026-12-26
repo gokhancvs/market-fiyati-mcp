@@ -108,6 +108,7 @@ geliştirme kurulumunda `--omit=optional` kullanmayın.
 
 Kod biçimi: tek tırnak, sonda virgül (trailing comma) yok, 2 boşluk girinti, noktalı virgül, satır başına
 hedef 120 karakter ve LF satır sonu. Biçimi Prettier, kod kontrollerini `.oxlintrc.json` belirler.
+`CHANGELOG.md` metni satır uzunluğuna göre bölünmez; her paragraf ve madde tek satırdır.
 Lint kapsamı, önceki `@eslint/js` 10.0.1 ve `typescript-eslint` 8.72.0 önerilerinden 84 native kurala
 taşınmıştır; `no-dupe-args` ve `no-octal` kontrollerini native parser ile TS7'nin JavaScript sözdizimi
 denetimi karşılar. `tsconfig.lint.json`, import/export içermeyen `.js` dosyalarını da ESM olarak denetler;
